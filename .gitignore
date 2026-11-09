@@ -7,3 +7,4 @@ dist/
 .env*.local
 *.log
 מוצרים קיימים בקטלוג/‎⁨מוצרים בקטלוג⁩.xlsx
+catalog-app/supabase/backup-*/

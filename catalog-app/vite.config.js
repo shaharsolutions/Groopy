@@ -1,9 +1,23 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 
+const vercelOrigin = 'https://groopy-seven.vercel.app/';
+const hetznerOrigin = 'https://groopy.shaharsolutions.com/';
+
 // https://vite.dev/config/
-export default defineConfig({
-  plugins: [react()],
+export default defineConfig(({ mode }) => ({
+  plugins: [
+    react(),
+    ...(mode === 'hetzner' ? [{
+      name: 'groopy-hetzner-metadata',
+      transformIndexHtml(html) {
+        return {
+          html: html.replaceAll(vercelOrigin, hetznerOrigin),
+          tags: [{ tag: 'link', attrs: { rel: 'canonical', href: hetznerOrigin }, injectTo: 'head' }],
+        };
+      },
+    }] : []),
+  ],
   // Use relative paths to support both Vercel (root) and GitHub Pages (subfolder)
   base: './',
   build: {
@@ -22,4 +36,4 @@ export default defineConfig({
       }
     }
   }
-})
+}))

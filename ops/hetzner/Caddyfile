@@ -1,0 +1,25 @@
+{
+	admin off
+}
+
+:8080 {
+	root * /srv/groopy/auto/current
+	encode zstd gzip
+	header X-Content-Type-Options nosniff
+
+	handle /assets/* {
+		root * /srv/groopy/auto/shared
+		@present file
+		header @present Cache-Control "public, max-age=31536000, immutable"
+		file_server
+	}
+	handle /_groopy-release.json {
+		header Cache-Control "no-store"
+		file_server
+	}
+	handle {
+		header Cache-Control "public, max-age=0, must-revalidate"
+		try_files {path} /index.html
+		file_server
+	}
+}

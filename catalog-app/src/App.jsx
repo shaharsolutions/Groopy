@@ -1,4 +1,4 @@
-import React, { useState, Suspense, lazy } from 'react';
+import React, { useEffect, useState, Suspense, lazy } from 'react';
 import { HashRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
 import Catalog from './pages/Catalog';
 import ScrollToTop from './components/common/ScrollToTop';
@@ -9,6 +9,7 @@ const Login = lazy(() => import('./pages/Login'));
 const PrivacyPolicy = lazy(() => import('./pages/PrivacyPolicy'));
 const Accessibility = lazy(() => import('./pages/Accessibility'));
 const Catalog2026 = lazy(() => import('./pages/Catalog2026'));
+const legacyAdminUrl = import.meta.env.VITE_LEGACY_ADMIN_URL;
 
 // Minimal loading spinner for lazy routes
 const LazyFallback = () => (
@@ -25,7 +26,7 @@ const App = () => {
         <Routes>
           <Route path="/" element={<Catalog />} />
           <Route path="/catalog-2026" element={<Catalog2026 />} />
-          <Route path="/admin" element={<AdminRoute />} />
+          <Route path="/admin" element={legacyAdminUrl ? <LegacyAdminRoute /> : <AdminRoute />} />
           <Route path="/privacy" element={<PrivacyPolicy />} />
           <Route path="/accessibility" element={<Accessibility />} />
           <Route path="*" element={<Navigate to="/" />} />
@@ -33,6 +34,14 @@ const App = () => {
       </Suspense>
     </Router>
   );
+};
+
+const LegacyAdminRoute = () => {
+  useEffect(() => {
+    window.location.replace(legacyAdminUrl);
+  }, []);
+
+  return <LazyFallback />;
 };
 
 const AdminRoute = () => {

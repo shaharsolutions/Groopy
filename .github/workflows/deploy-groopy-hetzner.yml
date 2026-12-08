@@ -1,0 +1,61 @@
+name: Deploy Groopy to Hetzner
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: groopy-hetzner
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: groopy-hetzner
+      url: https://groopy.shaharsolutions.com/
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Check out the release
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: catalog-app/package-lock.json
+      - name: Build the catalog
+        working-directory: catalog-app
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build:hetzner
+      - name: Publish and verify the release
+        env:
+          DEPLOY_KEY: ${{ secrets.GROOPY_HETZNER_DEPLOY_KEY }}
+          KNOWN_HOST: ${{ vars.GROOPY_HETZNER_KNOWN_HOST }}
+        run: |
+          umask 077
+          ssh_files=$(mktemp -d)
+          trap 'rm -rf "$ssh_files"' EXIT
+          test -n "$DEPLOY_KEY"
+          test -n "$KNOWN_HOST"
+          printf '%s\n' "$DEPLOY_KEY" > "$ssh_files/key"
+          printf '%s\n' "$KNOWN_HOST" > "$ssh_files/known_hosts"
+          tar -C catalog-app/dist -czf - . |
+            ssh -T -o BatchMode=yes -o ConnectTimeout=15 -o IdentitiesOnly=yes \
+              -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$ssh_files/known_hosts" \
+              -i "$ssh_files/key" groopy-deploy@65.109.2.40 "$GITHUB_SHA"
+          curl -fsS --retry 3 --retry-delay 1 --max-time 15 \
+            --resolve groopy.shaharsolutions.com:443:65.109.2.40 \
+            https://groopy.shaharsolutions.com/_groopy-release.json |
+            jq --exit-status --arg revision "$GITHUB_SHA" '.commit == $revision'

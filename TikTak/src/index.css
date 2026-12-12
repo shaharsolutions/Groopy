@@ -218,6 +218,7 @@ button, input, select, textarea {
 .user-badge {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
   background-color: var(--primary-light);
   color: var(--primary);
@@ -225,6 +226,7 @@ button, input, select, textarea {
   border-radius: var(--radius-md);
   font-weight: 500;
   font-size: 0.85rem;
+  text-align: center;
 }
 
 /* Buttons */

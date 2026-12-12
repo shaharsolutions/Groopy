@@ -2381,7 +2381,7 @@ export default function AdminDashboard({ settings, suppliers = [], contacts = []
       ) : (
         <>
           {/* Desktop Table View */}
-          <div className="table-container">
+          <div className="table-container" role="region" aria-label={`טבלת ${flags.terms.items}`} tabIndex={0}>
             <table className="task-table">
               <thead>
                 {flags.isLegacy ? (

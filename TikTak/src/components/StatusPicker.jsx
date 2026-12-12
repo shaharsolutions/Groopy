@@ -1,4 +1,5 @@
-import { useState, useEffect } from 'react';
+import { useCallback, useLayoutEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 
 /**
  * StatusPicker - Custom Popover Status Selector
@@ -7,34 +8,66 @@ import { useState, useEffect } from 'react';
  */
 export default function StatusPicker({ currentStatus, statuses, statusColors, onChange, disabled }) {
   const [isOpen, setIsOpen] = useState(false);
+  const triggerRef = useRef(null);
+  const popoverRef = useRef(null);
 
-  useEffect(() => {
+  const dismiss = useCallback(() => {
+    setIsOpen(false);
+    triggerRef.current.focus({ preventScroll: true });
+  }, []);
+
+  useLayoutEffect(() => {
+    if (!isOpen) return;
+
+    const popover = popoverRef.current;
+    const trigger = triggerRef.current.getBoundingClientRect();
+    const { offsetWidth: width, offsetHeight: height } = popover;
+    const { clientWidth, clientHeight } = document.documentElement;
+    const gutter = 8;
+    const gap = 6;
+    const below = clientHeight - trigger.bottom - gap;
+    const above = trigger.top - gap;
+    const preferredTop = height > below && above > below
+      ? above - height
+      : trigger.bottom + gap;
+    const top = Math.max(gutter, Math.min(preferredTop, clientHeight - height - gutter));
+    const left = Math.max(gutter, Math.min(trigger.right - width, clientWidth - width - gutter));
+    popover.style.setProperty('--status-picker-top', `${top}px`);
+    popover.style.setProperty('--status-picker-left', `${left}px`);
+    popover.querySelector('button')?.focus({ preventScroll: true });
+
     const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        setIsOpen(false);
-      }
+      if (e.key === 'Escape') dismiss();
     };
-    if (isOpen) {
-      window.addEventListener('keydown', handleKeyDown);
-    }
+    const handleScroll = (e) => {
+      if (e.target !== popover) dismiss();
+    };
+
+    window.addEventListener('keydown', handleKeyDown);
+    window.addEventListener('resize', dismiss);
+    window.addEventListener('scroll', handleScroll, true);
     return () => {
       window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('resize', dismiss);
+      window.removeEventListener('scroll', handleScroll, true);
     };
-  }, [isOpen]);
+  }, [dismiss, isOpen]);
 
   const handleSelect = (status) => {
+    dismiss();
     onChange(status);
-    setIsOpen(false);
   };
 
   const currentColorClass = statusColors[currentStatus] || 'badge-frozen';
   const allAvailableStatuses = statuses.includes(currentStatus) ? statuses : [...statuses, currentStatus];
 
   return (
-    <div className="status-picker" style={{ position: 'relative', display: 'inline-block', zIndex: isOpen ? 1010 : 'auto' }}>
+    <div className="status-picker" style={{ display: 'inline-block' }}>
       <button
+        ref={triggerRef}
         type="button"
-        onClick={() => !disabled && setIsOpen(!isOpen)}
+        onClick={() => setIsOpen(open => !open)}
+        aria-expanded={isOpen}
         className={`badge ${currentColorClass}`}
         style={{
           cursor: disabled ? 'not-allowed' : 'pointer',
@@ -54,24 +87,17 @@ export default function StatusPicker({ currentStatus, statuses, statusColors, on
         {!disabled && <span style={{ fontSize: '0.6rem', opacity: 0.7 }}>▼</span>}
       </button>
 
-      {isOpen && (
+      {isOpen && createPortal(
         <>
-          {/* Transparent full-screen overlay to close the popup when clicking outside */}
-          <div 
-            style={{
-              position: 'fixed',
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              zIndex: 999,
-              backgroundColor: 'transparent'
+          <div
+            className="status-picker-backdrop"
+            onClick={(e) => {
+              e.stopPropagation();
+              dismiss();
             }}
-            onClick={() => setIsOpen(false)}
           />
-          
-          {/* Custom Popover Options Grid */}
-          <div className="status-picker-popover">
+
+          <div ref={popoverRef} className="status-picker-popover" onClick={(e) => e.stopPropagation()}>
             {allAvailableStatuses.map(st => {
               const colorClass = statusColors[st] || 'badge-frozen';
               const isSelected = st === currentStatus;
@@ -100,7 +126,8 @@ export default function StatusPicker({ currentStatus, statuses, statusColors, on
               );
             })}
           </div>
-        </>
+        </>,
+        document.body
       )}
     </div>
   );

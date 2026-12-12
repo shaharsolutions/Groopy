@@ -468,7 +468,7 @@ export default function ExternalDashboard({ settings, userId, organizationId, au
       ) : (
         <>
           {/* Desktop Table View */}
-          <div className="table-container">
+          <div className="table-container" role="region" aria-label={`טבלת ${flags.terms.items}`} tabIndex={0}>
             <table className={`task-table ${tableDensity === 'compact' ? 'compact-table' : ''}`}>
               <thead>
                 {flags.isLegacy ? (

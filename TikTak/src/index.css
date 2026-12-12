@@ -1419,7 +1419,7 @@ select.badge:focus, select.priority-badge:focus {
   border-radius: var(--radius-md);
   border: 1px solid var(--border);
   box-shadow: var(--shadow-sm);
-  overflow: visible;
+  overflow-x: auto;
   display: block;
 }
 
@@ -1436,7 +1436,6 @@ select.badge:focus, select.priority-badge:focus {
   font-weight: 600;
   color: var(--text-muted);
   border-bottom: 1px solid var(--border);
-  white-space: nowrap;
 }
 
 .sortable-header {
@@ -1479,6 +1478,7 @@ select.badge:focus, select.priority-badge:focus {
   padding: 16px 20px;
   border-bottom: 1px solid var(--border);
   color: var(--text);
+  overflow-wrap: anywhere;
 }
 
 .task-table tbody tr:last-child td {
@@ -2454,41 +2454,47 @@ select.badge:focus, select.priority-badge:focus {
   }
 }
 
-/* Premium bottom sheet status picker for small devices */
+.status-picker-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1009;
+}
+
 .status-picker-popover {
-  position: absolute;
-  top: 100%;
-  right: 0;
-  margin-top: 6px;
+  position: fixed;
+  top: var(--status-picker-top);
+  left: var(--status-picker-left);
   background-color: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-md);
   box-shadow: var(--shadow-lg);
   padding: 10px;
-  z-index: 10000;
+  z-index: 1010;
   display: grid;
   grid-template-columns: repeat(2, 1fr);
   gap: 8px;
   min-width: 280px;
+  max-width: calc(100% - 16px);
+  max-height: calc(100% - 16px);
+  overflow: auto;
+  overflow-wrap: anywhere;
   animation: modal-slide-up 0.15s ease-out;
 }
 
 @media (max-width: 480px) {
   .status-picker-popover {
-    position: fixed;
     top: auto;
     bottom: 0;
     left: 0;
     right: 0;
     width: 100%;
     min-width: 100%;
+    max-width: 100%;
     border-radius: var(--radius-lg) var(--radius-lg) 0 0;
     padding: 24px 16px 32px 16px; /* Extra padding at bottom for iOS home bar safety */
     box-shadow: 0 -10px 25px -5px rgba(0, 0, 0, 0.15);
     border: 1px solid var(--border);
     border-bottom: none;
-    margin-top: 0;
-    z-index: 10000; /* Ensure it floats above other modal parts */
     animation: bottom-sheet-slide-up 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   }
 }

@@ -34,6 +34,7 @@ export function getFeatureFlags(settingsOrOrg) {
     enableFieldExclusion: false,
     enableWorkOrderIndicator: isLegacy,
     separateWorkOrderAndPlanogram: isLegacy,
+    showWeeklyHours: settingsOrOrg?.hideWeeklyHours === false,
 
     // Centralized Terminology
     terms: isLegacy ? {

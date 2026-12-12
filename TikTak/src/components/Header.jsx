@@ -358,7 +358,7 @@ export default function Header({ userRole, onChangeRole, showSwitcher, currentVi
           </div>
         )}
 
-        {userId && !settings?.hideWeeklyHours && (
+        {userId && flags.showWeeklyHours && (
           <button
             className="btn btn-secondary"
             onClick={handleOpenSummary}
@@ -412,7 +412,7 @@ export default function Header({ userRole, onChangeRole, showSwitcher, currentVi
         )}
       </div>
 
-      {isSummaryOpen && (
+      {flags.showWeeklyHours && isSummaryOpen && (
         <div className="modal-overlay" onClick={() => setIsSummaryOpen(false)} style={{ direction: 'rtl' }}>
           <div className="modal-content" onClick={(e) => e.stopPropagation()} style={{ maxWidth: '500px' }}>
             <div className="modal-header">

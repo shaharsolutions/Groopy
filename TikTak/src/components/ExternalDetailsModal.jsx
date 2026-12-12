@@ -128,9 +128,6 @@ export default function ExternalDetailsModal({ task, settings, onClose, isSingle
   ), [settings, task?.boardId]);
   const STATUS_CLASSES = boardStatusConfig.statusColors;
 
-  const {
-    hideWeeklyHours = false
-  } = settings || {};
   const flags = getFeatureFlags({ organizationId: task?.organizationId, ...settings });
   const newTaskFields = useMemo(() => normalizeNewTaskFields(settings?.newTaskFields, { isLegacy: flags.isLegacy }), [settings?.newTaskFields, flags.isLegacy]);
   const allFieldDefinitions = useMemo(() => getAllTaskFieldDefinitions(settings?.newTaskFields, {
@@ -594,7 +591,7 @@ export default function ExternalDetailsModal({ task, settings, onClose, isSingle
               )}
 
               {/* שעות עבודה */}
-              {!hideWeeklyHours && (
+              {flags.showWeeklyHours && (
                 <div className="details-section-card">
                   <h4 className="detail-section-title">🕒 שעות עבודה ב{flags.terms.item}</h4>
 

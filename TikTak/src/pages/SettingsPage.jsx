@@ -1304,14 +1304,14 @@ export default function SettingsPage({
             <label style={{ display: 'flex', alignItems: 'center', gap: '8px', cursor: 'pointer', fontWeight: '500' }}>
               <input
                 type="checkbox"
-                checked={localSettings.hideWeeklyHours || false}
-                onChange={(e) => setLocalSettings({ ...localSettings, hideWeeklyHours: e.target.checked })}
+                checked={flags.showWeeklyHours}
+                onChange={(e) => setLocalSettings({ ...localSettings, hideWeeklyHours: !e.target.checked })}
                 style={{ width: '18px', height: '18px', cursor: 'pointer' }}
               />
-              <span>הסתרת שעות עבודה ב{flags.terms.item}</span>
+              <span>תיעוד שעות עבודה ב{flags.terms.item}</span>
             </label>
             <p style={{ color: 'var(--text-muted)', fontSize: '0.8rem', margin: '4px 0 0 26px' }}>
-              כאשר מסומן, כרטיס "שעות עבודה" לא יופיע בפרטי ה{flags.terms.item} וכפתור "סיכום שעות" יוסתר.
+              סימון התיבה יציג את כרטיס "שעות עבודה" בפרטי {flags.terms.itemDefinite} ואת כפתור "סיכום שעות".
             </p>
           </div>
 

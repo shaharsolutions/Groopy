@@ -1,6 +1,6 @@
 import { useState, useMemo } from 'react';
 import { completeOrganizationSetup } from '../utils/storage';
-import { APP_VERSIONS } from '../utils/featureFlags';
+import { APP_VERSIONS, getFeatureFlags } from '../utils/featureFlags';
 import { DEFAULT_NEW_TASK_FIELDS, normalizeNewTaskFields, createCustomFieldConfig, FIELD_TYPES } from '../data/taskFieldConfig';
 import IconPickerModal from '../components/IconPickerModal';
 import Footer from '../components/Footer';
@@ -78,7 +78,7 @@ export default function OrganizationSetupPage({
   const [fields, setFields] = useState(() => {
     return normalizeNewTaskFields(initialSettings?.newTaskFields || DEFAULT_NEW_TASK_FIELDS);
   });
-  const [hideWeeklyHours, setHideWeeklyHours] = useState(initialSettings?.hideWeeklyHours || false);
+  const [showWeeklyHours, setShowWeeklyHours] = useState(() => getFeatureFlags(initialSettings).showWeeklyHours);
   const [newCustomFieldName, setNewCustomFieldName] = useState('');
   const [newCustomFieldType, setNewCustomFieldType] = useState('text');
   const [newCustomFieldIcon, setNewCustomFieldIcon] = useState('✨');
@@ -319,7 +319,7 @@ export default function OrganizationSetupPage({
         defaultStatus: statuses.includes(defaultStatus) ? defaultStatus : statuses[0],
         statusColors,
         newTaskFields: fields,
-        hideWeeklyHours,
+        hideWeeklyHours: !showWeeklyHours,
         autoArchiveInactiveDays: autoArchiveDays,
         appVersion: APP_VERSIONS.V2, // Guarantee V2
         updatedAt: new Date().toISOString()
@@ -1775,13 +1775,13 @@ export default function OrganizationSetupPage({
                 <label style={{ display: 'flex', alignItems: 'center', gap: '12px', cursor: 'pointer', margin: 0 }}>
                   <input
                     type="checkbox"
-                    checked={!hideWeeklyHours}
-                    onChange={(e) => setHideWeeklyHours(!e.target.checked)}
+                    checked={showWeeklyHours}
+                    onChange={(e) => setShowWeeklyHours(e.target.checked)}
                     style={{ width: '18px', height: '18px', cursor: 'pointer' }}
                   />
                   <div>
-                    <strong style={{ display: 'block', fontSize: '0.94rem', color: '#0f172a' }}>⏱️ מעקב שעות עבודה שבועיות</strong>
-                    <span style={{ fontSize: '0.82rem', color: '#64748b' }}>מאפשר דיווח שעות עבודה שבועיות בכל כרטיס פרויקט לצורך מעקב תפוקה ותמחור.</span>
+                    <strong style={{ display: 'block', fontSize: '0.94rem', color: '#0f172a' }}>תיעוד שעות עבודה בפרויקט</strong>
+                    <span style={{ fontSize: '0.82rem', color: '#64748b' }}>סימון התיבה מאפשר לדווח שעות עבודה בכרטיס הפרויקט ולצפות בסיכום השעות.</span>
                   </div>
                 </label>
               </div>

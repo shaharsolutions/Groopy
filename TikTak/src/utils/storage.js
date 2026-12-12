@@ -1842,7 +1842,7 @@ export const registerNewOrganizationAndUser = async ({
       'ארכיון': 'badge-archive'
     },
     newTaskFields: DEFAULT_NEW_TASK_FIELDS,
-    hideWeeklyHours: false,
+    hideWeeklyHours: true,
     autoArchiveInactiveDays: 45,
     boards: [],
     boardOrder: [],

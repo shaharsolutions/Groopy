@@ -129,10 +129,6 @@ export default function AdminDetailsModal({
   const STATUS_CLASSES = boardStatusConfig.statusColors;
   const DEFAULT_STATUS = boardStatusConfig.defaultStatus;
 
-  const {
-    hideWeeklyHours = false
-  } = settings || {};
-
   const flags = getFeatureFlags({ organizationId: task?.organizationId, ...settings });
 
   const newTaskFields = React.useMemo(() => normalizeNewTaskFields(settings?.newTaskFields, { isLegacy: flags.isLegacy }), [settings?.newTaskFields, flags.isLegacy]);
@@ -2517,7 +2513,7 @@ export default function AdminDetailsModal({
                   )}
 
                   {/* שעות עבודה בפרויקט */}
-                  {!hideWeeklyHours && (
+                  {flags.showWeeklyHours && (
                     <div className="details-section-card">
                       <h4 className="detail-section-title">🕒 שעות עבודה בפרויקט</h4>
 

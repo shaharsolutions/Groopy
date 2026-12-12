@@ -193,7 +193,7 @@ export default function App() {
     },
     newTaskFields: DEFAULT_NEW_TASK_FIELDS,
     taskFieldOrder: [],
-    hideWeeklyHours: false,
+    hideWeeklyHours: true,
     autoArchiveInactiveDays: 45,
     boards: [],
     boardOrder: [],
@@ -370,7 +370,7 @@ export default function App() {
                     'ארכיון': 'badge-archive'
                   },
                   newTaskFields: DEFAULT_NEW_TASK_FIELDS,
-                  hideWeeklyHours: false,
+                  hideWeeklyHours: true,
                   autoArchiveInactiveDays: 45
                 };
                 await storageApi.saveGlobalSettings(defaultSettings, resolvedOrgId, { skipActivityLog: true });
@@ -561,6 +561,7 @@ export default function App() {
           defaultStatus: dbSettings.defaultStatus || 'חדש',
           boards: sanitizedBoards,
           boardOrder: sanitizedBoardOrder,
+          hideWeeklyHours: dbSettings.hideWeeklyHours ?? true,
           autoArchiveInactiveDays: Number.isFinite(Number(dbSettings.autoArchiveInactiveDays))
             ? Number(dbSettings.autoArchiveInactiveDays)
             : 45
@@ -573,7 +574,7 @@ export default function App() {
           statuses: defaultStatuses,
           statusColors: defaultStatusColors,
           defaultStatus: 'חדש',
-          hideWeeklyHours: false,
+          hideWeeklyHours: true,
           autoArchiveInactiveDays: 45,
           boards: [],
           boardOrder: []
